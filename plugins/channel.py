@@ -23,22 +23,23 @@ CAPTION_LANGUAGES = ["Bhojpuri", "Hindi", "Bengali", "Tamil", "English", "Bangla
 DEFAULT_IMAGE_URL = "https://te.legra.ph/file/88d845b4f8a024a71465d.jpg"
 
 SILENTX_PREMIUM_UPDATE = """
-<blockquote>🎬 𝕻ℝ𝔼𝕄𝕀𝕌𝕄 𝕄𝕆𝕍𝕀𝔼 𝕌ℙ𝔻𝔸𝕋𝔼 🎥</blockquote>
+📥 <b>NEW #{}</b> ADDED
 
-<b><u>{}</u></b> <code>#{}</code>
+✨ <b>TITLE :</b> <u>{}</u>
+<code>┈┈┈┈┈✦✧✦┈┈┈┈┈</code>
 
-<code>━━━━━━━━━━━━━━━━━━</code>
-<b>🔈 Audio</b>: {}
-<b>📺 Format</b>: {}
+<blockquote>
+🏷️ <b>GENRES :</b> {}
+🔈 <b>AUDIO :</b> {}
+📺 <b>FORMAT :</b> {}
+🎭 <b>DIRECTOR :</b> {}
+📅 <b>RELEASE :</b> {}
+⭐ <b>IMDb :</b> {}/10 (<code>{}</code> votes)
+</blockquote>
 
-<code>━━━━━━━━━━━━━━━━━━</code>
-<b>🎭 Director</b>: {}
-<b>📅 Release</b>: {}
-<b>⭐ IMDb</b>: {}/10 (<code>{}</code> votes)
-<b>🏷️ Genres</b>: {}
-<code>━━━━━━━━━━━━━━━━━━</code>
+<code>┈┈┈┈┈✦✧✦┈┈┈┈┈</code>
 
-<b>⚡ Powered By @SilentXBotz</b>
+⚡ <b>Powered By @SilentXBotz</b>
 """
 
 notified_movies = set()
@@ -94,17 +95,22 @@ async def send_movie_update(bot, file_name, caption):
         if not director or not director.strip():
             director = "N/A"
             
+        release_date = tmdb_data.get("release_date") or "TBA"
+        release_year = release_date[:4] if release_date != "TBA" else ""
+        title = escape_html(tmdb_data["title"])
+        if release_year and not re.search(rf"\\b{re.escape(release_year)}\\b", title):
+            title = f"{title} ({release_year})"
+
         full_caption = SILENTX_PREMIUM_UPDATE.format(
-            escape_html(tmdb_data["title"]),
-            tmdb_data["kind"],
+            str(tmdb_data["kind"]).upper(),
+            title,
+            escape_html(", ".join(tmdb_data.get("genres", [])[:3]) or "Not Available"),
             escape_html(language),
             "MKV" if "mkv" in file_name.lower() else "MP4",
             escape_html(director),
-            escape_html(tmdb_data["release_date"] or "TBA"),
+            escape_html(release_date),
             tmdb_data["vote_average"],
-            tmdb_data["vote_count"],
-            escape_html(", ".join(tmdb_data["genres"][:3]))
-            
+            tmdb_data["vote_count"]
         )        
         await send_with_visual(bot, full_caption, tmdb_data, search_movie)        
     except Exception as e:
