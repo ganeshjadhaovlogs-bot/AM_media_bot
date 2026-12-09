@@ -30,14 +30,17 @@ SILENTX_PREMIUM_UPDATE = """
 
 <blockquote>
 🏷️ <b>GENRES :</b> {}
+🍿 <b>QUALITY :</b> {}
 🔈 <b>AUDIO :</b> {}
 📺 <b>FORMAT :</b> {}
 🎭 <b>DIRECTOR :</b> {}
 📅 <b>RELEASE :</b> {}
-⭐ <b>IMDb :</b> {}/10 (<code>{}</code> votes)
+⭐ <b>RATING :</b> {}/10
 </blockquote>
 
 <code>┈┈┈┈┈✦✧✦┈┈┈┈┈</code>
+
+🔎 <b>SEARCH ➜</b> <a href="https://t.me/{}/?start={}" >@SilentXBotz</a>
 
 ⚡ <b>Powered By @SilentXBotz</b>
 """
@@ -101,16 +104,21 @@ async def send_movie_update(bot, file_name, caption):
         if release_year and not re.search(rf"\b{re.escape(release_year)}\b", title):
             title = f"{title} ({release_year})"
 
+        quality_text = ", ".join(dict.fromkeys(
+            item for item in (pixel, quality) if item
+        )) or "Not Available"
         full_caption = SILENTX_PREMIUM_UPDATE.format(
             str(tmdb_data["kind"]).upper(),
             title,
             escape_html(", ".join(tmdb_data.get("genres", [])[:3]) or "Not Available"),
+            escape_html(quality_text),
             escape_html(language),
             "MKV" if "mkv" in file_name.lower() else "MP4",
             escape_html(director),
             escape_html(release_date),
             tmdb_data["vote_average"],
-            tmdb_data["vote_count"]
+            temp.U_NAME,
+            search_movie
         )        
         await send_with_visual(bot, full_caption, tmdb_data, search_movie)        
     except Exception as e:
