@@ -40,7 +40,7 @@ SILENTX_PREMIUM_UPDATE = """
 
 <code>┈┈┈┈┈✦✧✦┈┈┈┈┈</code>
 
-🔎 <b>SEARCH ➜</b> <a href="https://t.me/{}/?start={}" >@SilentXBotz</a>
+🔎 <b>SEARCH ➜</b> <a href="https://t.me/{}?start={}" >@SilentXBotz</a>
 
 ⚡ <b>Powered By @SilentXBotz</b>
 """
