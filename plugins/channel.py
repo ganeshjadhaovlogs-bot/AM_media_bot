@@ -98,7 +98,7 @@ async def send_movie_update(bot, file_name, caption):
         release_date = tmdb_data.get("release_date") or "TBA"
         release_year = release_date[:4] if release_date != "TBA" else ""
         title = escape_html(tmdb_data["title"])
-        if release_year and not re.search(rf"\\b{re.escape(release_year)}\\b", title):
+        if release_year and not re.search(rf"\b{re.escape(release_year)}\b", title):
             title = f"{title} ({release_year})"
 
         full_caption = SILENTX_PREMIUM_UPDATE.format(
