@@ -60,16 +60,28 @@ def silentx_plugins_handler(app, plugins_dir: str | Path = "plugins", package_na
         import_path = package_name + ".".join([""] + list(rel_path.parts))
 
         try:
+            # A plugin may already be imported by another module (for example,
+            # commands.py imports pm_filter). Reuse it to avoid duplicate handlers.
+            if import_path in sys.modules:
+                loaded_plugins.append(import_path)
+                LOGGER.info("♻️ Reusing already imported plugin: %s", import_path)
+                continue
+
             spec = importlib.util.spec_from_file_location(import_path, file)
             if spec is None or spec.loader is None:
                 LOGGER.warning("Skipping %s (No Spec/Loader).", file)
                 continue
 
             module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
+            # Register before execution so recursive imports reuse this module.
             sys.modules[import_path] = module
-            loaded_plugins.append(import_path)
+            try:
+                spec.loader.exec_module(module)
+            except Exception:
+                sys.modules.pop(import_path, None)
+                raise
 
+            loaded_plugins.append(import_path)
             short_name = import_path.removeprefix(f"{package_name}.")
             LOGGER.info("🔌 Loaded plugin: %s", short_name)
 
