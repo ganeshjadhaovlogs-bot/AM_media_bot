@@ -28,20 +28,19 @@ botStartTime = time.time()
 pyrogram.utils.MIN_CHANNEL_ID = -1009147483647
 
 def ping_loop():
+    # Render binds the web app to 0.0.0.0, which is a bind address,
+    # not a valid destination for a self-health request. Use loopback.
+    health_url = f"http://127.0.0.1:{PORT}/"
     while True:
         try:
-            r = requests.get(URL, timeout=10)
+            r = requests.get(health_url, timeout=10)
             if r.status_code == 200:
-                LOGGER.info("✅ Ping Successful")
+                LOGGER.info("✅ Local health check successful")
             else:
-                LOGGER.error(f"⚠️ Ping Failed: {r.status_code}")
+                LOGGER.warning(f"⚠️ Local health check returned: {r.status_code}")
         except Exception as e:
-            LOGGER.error(f"❌ Exception During Ping: {e}")
+            LOGGER.warning(f"⚠️ Local health check failed: {e}")
         time.sleep(120)
-
-
-if URL:
-    threading.Thread(target=ping_loop, daemon=True).start()
 
 
 def silentx_plugins_handler(app, plugins_dir: str | Path = "plugins", package_name: str = "plugins") -> list[str]:
@@ -169,6 +168,11 @@ async def SilentXBotz_start():
     await app.setup()
     bind_address = "0.0.0.0"
     await web.TCPSite(app, bind_address, PORT).start()
+    LOGGER.info("🌐 Web server listening on %s:%s", bind_address, PORT)
+
+    # Start the local health check only after the HTTP server is ready.
+    if URL:
+        threading.Thread(target=ping_loop, daemon=True).start()
 
     await idle()
 
