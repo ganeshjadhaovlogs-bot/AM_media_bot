@@ -173,6 +173,26 @@ def listx_to_str(k):
     
     return ', '.join(result) if result else "N/A"
     
+def format_runtime(value):
+    """Format IMDb runtime minutes as compact hours/minutes (e.g. 130 -> 2h 10m)."""
+    if isinstance(value, (list, tuple)):
+        value = value[0] if value else None
+    if value is None:
+        return "N/A"
+    match = re.search(r"\\d+", str(value))
+    if not match:
+        return "N/A"
+    minutes = int(match.group())
+    if minutes <= 0:
+        return "N/A"
+    hours, remaining_minutes = divmod(minutes, 60)
+    if hours and remaining_minutes:
+        return f"{hours}h {remaining_minutes}m"
+    if hours:
+        return f"{hours}h"
+    return f"{remaining_minutes}m"
+
+
 async def get_poster(query, bulk=False, id=False, file=None):
     if not id:
         query = (query.strip()).lower()
@@ -252,7 +272,7 @@ async def get_poster(query, bulk=False, id=False, file=None):
         'kind': movie.kind,
         "imdb_id": imdb_id,
         "cast": listx_to_str(movie.stars),
-        "runtime": listx_to_str(movie.duration),
+        "runtime": format_runtime(movie.duration),
         "countries": listx_to_str(movie.countries),
         "certificates": listx_to_str(movie.certificates),
         "languages": listx_to_str(movie.languages),
