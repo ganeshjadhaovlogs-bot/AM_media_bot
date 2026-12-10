@@ -251,7 +251,7 @@ class script(object):
 🎭 ɢᴇɴʀᴇꜱ: {genres}
 📅 ʏᴇᴀʀ: <a href={url}/releaseinfo>{year}</a>
 ⭐ ʀᴀᴛɪɴɢ: <a href={url}/ratings>{rating}</a> / 10 ({votes} ᴠᴏᴛᴇꜱ)
-💿 ʀᴜɴᴛɪᴍᴇ: {runtime} ᴍɪɴꜱ
+💿 ʀᴜɴᴛɪᴍᴇ : {runtime}
 
 ⏳ ʀᴇꜱᴜʟᴛ ꜱʜᴏᴡɴ ɪɴ: {remaining_seconds} ꜱᴇᴄᴏɴᴅꜱ
 👤 ʀᴇᴏ̨ᴜᴇꜱᴛᴇᴅ ʙʏ: {message.from_user.mention}</b>"""
